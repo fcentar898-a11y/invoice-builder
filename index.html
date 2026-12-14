@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instant Quote, Invoice & Contract PDF Builder — Live Demo</title>
+<style>
+  :root { --accent: #2563eb; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .topbar { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .badge { background: #22c55e; color: #052e16; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .wrap { max-width: 1180px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 4px 18px rgba(15,23,42,.06); }
+  h2 { font-size: 15px; margin: 0 0 14px; color: var(--accent); text-transform: uppercase; letter-spacing: .5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+  .themes { display: flex; gap: 8px; margin-top: 4px; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; }
+  .item-row { display: grid; grid-template-columns: 2fr 70px 95px 32px; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .btn-sec { background: #e2e8f0; color: #0f172a; }
+  .btn-del { background: #fee2e2; color: #b91c1c; padding: 6px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; }
+  .preview { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 32px; min-height: 680px; }
+  .doc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--accent); padding-bottom: 16px; margin-bottom: 20px; }
+  .doc-title { font-size: 26px; font-weight: 800; color: var(--accent); margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 8px 10px; }
+  td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+  .totals { margin-left: auto; width: 240px; font-size: 13px; }
+  .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .grand { font-weight: 800; font-size: 16px; color: var(--accent); border-top: 2px solid var(--accent); padding-top: 8px !important; margin-top: 4px; }
+  @media print { .topbar, .editor-col { display: none !important; } .wrap { display: block; margin: 0; padding: 0; } .preview { border: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Instant Quote, Invoice &amp; Contract PDF Builder</h1>
+  <span class="badge">LIVE INTERACTIVE DEMO</span>
+</div>
+<div class="wrap">
+  <div class="panel editor-col">
+    <h2>1. Document &amp; Branding</h2>
+    <div class="grid2">
+      <div><label>Document Type</label>
+        <select id="docType" onchange="render()">
+          <option value="INVOICE">Invoice</option>
+          <option value="QUOTE / ESTIMATE">Quote / Estimate</option>
+          <option value="SERVICE CONTRACT">Service Contract</option>
+        </select>
+      </div>
+      <div><label>Document #</label><input id="docNum" value="INV-2026-001" oninput="render()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Currency</label>
+        <select id="curr" onchange="render()">
+          <option value="$">USD ($)</option>
+          <option value="€">EUR (€)</option>
+          <option value="£">GBP (£)</option>
+        </select>
+      </div>
+      <div><label>Accent Theme</label>
+        <div class="themes">
+          <div class="dot" style="background:#2563eb" onclick="setTheme('#2563eb')"></div>
+          <div class="dot" style="background:#059669" onclick="setTheme('#059669')"></div>
+          <div class="dot" style="background:#7c3aed" onclick="setTheme('#7c3aed')"></div>
+          <div class="dot" style="background:#1e293b" onclick="setTheme('#1e293b')"></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Your Company / Name</label><input id="fromName" value="Studio Nova Digital" oninput="render()"></div>
+      <div><label>Your Email / Tax ID</label><input id="fromInfo" value="billing@studionova.io | VAT: EU482910" oninput="render()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Client Name / Company</label><input id="toName" value="Acme Global Ltd." oninput="render()"></div>
+      <div><label>Client Address / Email</label><input id="toInfo" value="finance@acmeglobal.com | London, UK" oninput="render()"></div>
+    </div>
+    <h2>2. Line Items &amp; Tax</h2>
+    <div id="itemsBox"></div>
+    <button class="btn btn-sec" onclick="addItem()">+ Add Line Item</button>
+    <div class="grid2" style="margin-top:14px">
+      <div><label>Tax Rate (%)</label><input type="number" id="tax" value="20" oninput="render()"></div>
+      <div><label>Due / Valid Until</label><input id="dueDate" value="2026-12-31" oninput="render()"></div>
+    </div>
+    <div style="margin-bottom:14px"><label>Payment Terms / Contract Notes</label>
+      <textarea id="notes" rows="2" oninput="render()">Payment due within 14 days via Bank Transfer or Stripe. Thank you for your business!</textarea>
+    </div>
+    <button class="btn" style="width:100%" onclick="window.print()">Generate &amp; Save PDF</button>
+  </div>
+
+  <div class="panel">
+    <div class="preview" id="preview"></div>
+  </div>
+</div>
+<script>
+let items = [
+  { desc: 'Custom Spring Boot Web Application Development', qty: 1, price: 850 },
+  { desc: 'PDF Template Design & Docker Deployment', qty: 1, price: 250 }
+];
+function setTheme(c) { document.documentElement.style.setProperty('--accent', c); render(); }
+function addItem() { items.push({ desc: 'Additional Service', qty: 1, price: 100 }); drawItems(); render(); }
+function delItem(i) { items.splice(i, 1); drawItems(); render(); }
+function drawItems() {
+  const box = document.getElementById('itemsBox'); box.innerHTML = '';
+  items.forEach((it, i) => {
+    box.innerHTML += `<div class="item-row">
+      <input value="${it.desc}" oninput="items[${i}].desc=this.value;render()">
+      <input type="number" value="${it.qty}" oninput="items[${i}].qty=+this.value;render()">
+      <input type="number" value="${it.price}" oninput="items[${i}].price=+this.value;render()">
+      <button class="btn-del" onclick="delItem(${i})">×</button>
+    </div>`;
+  });
+}
+function render() {
+  const c = document.getElementById('curr').value;
+  const taxR = +document.getElementById('tax').value || 0;
+  let sub = 0, rows = '';
+  items.forEach(it => {
+    const t = it.qty * it.price; sub += t;
+    rows += `<tr><td>${it.desc}</td><td>${it.qty}</td><td>${c}${it.price.toFixed(2)}</td><td>${c}${t.toFixed(2)}</td></tr>`;
+  });
+  const taxA = sub * (taxR / 100), grand = sub + taxA;
+  document.getElementById('preview').innerHTML = `
+    <div class="doc-head">
+      <div><h3 class="doc-title">${document.getElementById('docType').value}</h3><div style="color:#64748b;font-size:13px">#${document.getElementById('docNum').value}</div></div>
+      <div style="text-align:right;font-size:13px"><strong>${document.getElementById('fromName').value}</strong><br><span style="color:#64748b">${document.getElementById('fromInfo').value}</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px">
+      <div><span style="color:#64748b">BILLED TO:</span><br><strong>${document.getElementById('toName').value}</strong><br>${document.getElementById('toInfo').value}</div>
+      <div style="text-align:right"><span style="color:#64748b">VALID / DUE DATE:</span><br><strong>${document.getElementById('dueDate').value}</strong></div>
+    </div>
+    <table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="totals">
+      <div><span>Subtotal:</span><span>${c}${sub.toFixed(2)}</span></div>
+      <div><span>Tax (${taxR}%):</span><span>${c}${taxA.toFixed(2)}</span></div>
+      <div class="grand"><span>Total:</span><span>${c}${grand.toFixed(2)}</span></div>
+    </div>
+    <div style="margin-top:28px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#475569"><strong>Notes &amp; Terms:</strong><br>${document.getElementById('notes').value}</div>`;
+}
+drawItems(); render();
+</script>
+</body>
+</html>
