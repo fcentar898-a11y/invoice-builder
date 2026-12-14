@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Helvetica, Arial, sans-serif; color: #1f2937; font-size: 13px; margin: 0; padding: 20px; }
+        .header { width: 100%; padding-bottom: 15px; margin-bottom: 25px; }
+        .doc-title { font-size: 28px; font-weight: bold; text-transform: uppercase; }
+        .meta { color: #6b7280; font-size: 12px; margin-top: 5px; }
+        .addresses { width: 100%; margin-bottom: 30px; }
+        .addresses td { width: 50%; vertical-align: top; }
+        .box-title { font-size: 11px; text-transform: uppercase; color: #6b7280; font-weight: bold; margin-bottom: 5px; }
+        .items { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .items th { background-color: #f3f4f6; text-align: left; padding: 10px; border-bottom: 1px solid #d1d5db; font-size: 12px; }
+        .items td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+        .text-right { text-align: right; }
+        .totals-table { width: 40%; margin-left: 60%; border-collapse: collapse; }
+        .totals-table td { padding: 6px 10px; }
+        .grand-row td { font-size: 16px; font-weight: bold; border-top: 2px solid #1f2937; color: #111827; padding-top: 10px; }
+        .footer { margin-top: 40px; padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #4b5563; }
+    </style>
+</head>
+<body>
+    <table class="header" th:style="${'border-bottom: 3px solid ' + (invoice.accentColor != null ? invoice.accentColor : '#2563eb')}">
+        <tr>
+            <td style="vertical-align: middle;">
+                <div class="doc-title" th:style="${'color: ' + (invoice.accentColor != null ? invoice.accentColor : '#2563eb')}" th:text="${invoice.documentType}">INVOICE</div>
+                <div class="meta">
+                    <strong>Number:</strong> <span th:text="${invoice.documentNumber}">INV-001</span> |
+                    <strong>Issued:</strong> <span th:text="${invoice.issueDate}">2026-01-01</span> |
+                    <strong>Due:</strong> <span th:text="${invoice.dueDate}">2026-01-15</span>
+                </div>
+            </td>
+            <td style="text-align: right; vertical-align: middle;" th:if="${invoice.logoBase64 != null and !invoice.logoBase64.isEmpty()}">
+                <img th:src="${invoice.logoBase64}" style="max-height: 60px; max-width: 180px;"/>
+            </td>
+        </tr>
+    </table>
+
+    <table class="addresses">
+        <tr>
+            <td>
+                <div class="box-title">From</div>
+                <strong th:text="${invoice.senderName}">Sender Name</strong><br/>
+                <span th:text="${invoice.senderAddress}">Sender Address</span><br/>
+                <span th:text="${invoice.senderEmail}">sender@email.com</span><br/>
+                <span th:if="${invoice.senderTaxId != null and !invoice.senderTaxId.isEmpty()}">
+                    Tax ID: <span th:text="${invoice.senderTaxId}"></span>
+                </span>
+            </td>
+            <td>
+                <div class="box-title">Bill To</div>
+                <strong th:text="${invoice.clientName}">Client Name</strong><br/>
+                <span th:text="${invoice.clientAddress}">Client Address</span><br/>
+                <span th:text="${invoice.clientEmail}">client@email.com</span>
+            </td>
+        </tr>
+    </table>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${invoice.items}">
+                <td th:text="${item.description}">Service</td>
+                <td class="text-right" th:text="${item.quantity}">1</td>
+                <td class="text-right" th:text="${invoice.currency + #numbers.formatDecimal(item.unitPrice, 1, 2)}">$0.00</td>
+                <td class="text-right" th:text="${invoice.currency + #numbers.formatDecimal(item.total, 1, 2)}">$0.00</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr>
+            <td>Subtotal:</td>
+            <td class="text-right" th:text="${invoice.currency + #numbers.formatDecimal(invoice.subtotal, 1, 2)}">$0.00</td>
+        </tr>
+        <tr>
+            <td th:text="${'Tax (' + invoice.taxRate + '%):'}">Tax:</td>
+            <td class="text-right" th:text="${invoice.currency + #numbers.formatDecimal(invoice.taxAmount, 1, 2)}">$0.00</td>
+        </tr>
+        <tr class="grand-row">
+            <td>Total:</td>
+            <td class="text-right" th:text="${invoice.currency + #numbers.formatDecimal(invoice.grandTotal, 1, 2)}">$0.00</td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        <div th:if="${invoice.paymentDetails != null and !invoice.paymentDetails.isEmpty()}" style="margin-bottom:10px;">
+            <strong>Payment Instructions:</strong><br/>
+            <span th:text="${invoice.paymentDetails}"></span>
+        </div>
+        <div th:if="${invoice.notes != null and !invoice.notes.isEmpty()}">
+            <strong>Notes &amp; Terms:</strong><br/>
+            <span th:text="${invoice.notes}"></span>
+        </div>
+    </div>
+</body>
+</html>

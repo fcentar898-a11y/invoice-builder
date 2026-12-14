@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instant Quote & Invoice Builder</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f3f4f6; margin: 0; padding: 30px 15px; color: #1f2937; }
+        .container { max-width: 920px; margin: 0 auto; background: #fff; padding: 35px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        h1 { margin-top: 0; color: #111827; font-size: 26px; border-bottom: 2px solid #e5e7eb; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        h3 { margin: 25px 0 12px; color: #374151; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #4b5563; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f9fafb; text-align: left; padding: 10px; font-size: 13px; color: #4b5563; border-bottom: 1px solid #e5e7eb; }
+        td { padding: 8px 6px; border-bottom: 1px solid #f3f4f6; }
+        .btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+        .btn-add { background: #e0e7ff; color: #1d4ed8; margin-top: 10px; }
+        .btn-add:hover { background: #c7d2fe; }
+        .btn-del { background: #fee2e2; color: #dc2626; padding: 8px 12px; }
+        .btn-primary { background: #2563eb; color: #fff; width: 100%; padding: 14px; font-size: 16px; margin-top: 25px; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-upload { display: inline-block; background: #f3f4f6; border: 1px dashed #9ca3af; color: #374151; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; width: 100%; text-align: center; }
+        .btn-upload:hover { background: #e5e7eb; border-color: #2563eb; color: #2563eb; }
+        .totals { margin-top: 20px; text-align: right; font-size: 15px; }
+        .totals div { margin-bottom: 6px; }
+        .grand-total { font-size: 20px; font-weight: bold; color: #111827; margin-top: 10px; }
+        .badge { font-size: 12px; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+        #logoPreview { max-height: 45px; margin-top: 6px; display: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>
+        <span>Instant Quote, Invoice & Contract Builder</span>
+        <span class="badge">Auto-Save Enabled</span>
+    </h1>
+
+    <div class="grid-5">
+        <div>
+            <label>Document Type</label>
+            <select id="documentType">
+                <option value="INVOICE">Invoice</option>
+                <option value="QUOTE">Quote / Estimate</option>
+                <option value="CONTRACT">Service Contract</option>
+            </select>
+        </div>
+        <div>
+            <label>Document #</label>
+            <input type="text" id="documentNumber" value="INV-2026-001">
+        </div>
+        <div>
+            <label>Issue Date</label>
+            <input type="date" id="issueDate">
+        </div>
+        <div>
+            <label>Due Date / Valid Until</label>
+            <input type="date" id="dueDate">
+        </div>
+        <div>
+            <label>Theme Color</label>
+            <select id="accentColor">
+                <option value="#2563eb">Royal Blue</option>
+                <option value="#059669">Emerald Green</option>
+                <option value="#7c3aed">Modern Purple</option>
+                <option value="#1f2937">Classic Dark</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <h3>From (Your Business)</h3>
+            <label>Company Logo</label>
+            <label for="logoInput" class="btn-upload" id="uploadLabel">+ Choose Logo Image (PNG / JPG)</label>
+            <input type="file" id="logoInput" accept="image/png, image/jpeg" style="display:none;" onchange="handleLogoUpload(event)">
+            <img id="logoPreview" alt="Logo Preview">
+            <label style="margin-top:10px;">Business / Your Name</label>
+            <input type="text" id="senderName" class="autosave" placeholder="e.g. Alex Design Studio">
+            <label style="margin-top:10px;">Email</label>
+            <input type="email" id="senderEmail" class="autosave" placeholder="alex@studio.com">
+            <label style="margin-top:10px;">Address</label>
+            <input type="text" id="senderAddress" class="autosave" placeholder="123 Main St, New York, NY">
+            <label style="margin-top:10px;">Tax ID / Registration #</label>
+            <input type="text" id="senderTaxId" class="autosave" placeholder="Optional">
+        </div>
+        <div>
+            <h3>Bill To (Client)</h3>
+            <label>Client Name / Company</label>
+            <input type="text" id="clientName" placeholder="e.g. Acme Corp">
+            <label style="margin-top:10px;">Client Email</label>
+            <input type="email" id="clientEmail" placeholder="billing@acme.com">
+            <label style="margin-top:10px;">Client Address</label>
+            <input type="text" id="clientAddress" placeholder="456 Market St, San Francisco, CA">
+            <label style="margin-top:10px;">Currency</label>
+            <select id="currency" class="autosave" onchange="recalculate()">
+                <option value="$">USD ($)</option>
+                <option value="€">EUR (€)</option>
+                <option value="£">GBP (£)</option>
+            </select>
+        </div>
+    </div>
+
+    <h3>Line Items</h3>
+    <table id="itemsTable">
+        <thead>
+            <tr>
+                <th style="width:50%;">Description</th>
+                <th style="width:15%;">Qty</th>
+                <th style="width:20%;">Unit Price</th>
+                <th style="width:10%;">Total</th>
+                <th style="width:5%;"></th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+    </table>
+    <button type="button" class="btn btn-add" onclick="addRow()">+ Add Line Item</button>
+
+    <div class="grid-2" style="margin-top:20px;">
+        <div>
+            <label>Payment Instructions (Bank / PayPal / Wise)</label>
+            <textarea id="paymentDetails" class="autosave" rows="3" placeholder="IBAN / Account number / Payment link..."></textarea>
+            <label style="margin-top:10px;">Notes / Contract Terms</label>
+            <textarea id="notes" class="autosave" rows="3" placeholder="Thank you for your business! Payment due within 14 days."></textarea>
+        </div>
+        <div class="totals">
+            <div>Subtotal: <span id="subtotalDisplay">$0.00</span></div>
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+                <label style="margin:0;">Tax (%):</label>
+                <input type="number" id="taxRate" class="autosave" value="0" min="0" max="100" style="width:80px; text-align:right;" oninput="recalculate()">
+            </div>
+            <div>Tax Amount: <span id="taxDisplay">$0.00</span></div>
+            <div class="grand-total">Total: <span id="grandTotalDisplay">$0.00</span></div>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="downloadPdf()">Generate & Download PDF</button>
+</div>
+<script>
+    let logoBase64Data = '';
+    document.getElementById('issueDate').valueAsDate = new Date();
+    const due = new Date(); due.setDate(due.getDate() + 14);
+    document.getElementById('dueDate').valueAsDate = due;
+
+    window.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.autosave').forEach(el => {
+            const saved = localStorage.getItem('inv_' + el.id);
+            if (saved !== null) el.value = saved;
+            el.addEventListener('input', () => localStorage.setItem('inv_' + el.id, el.value));
+        });
+        const savedLogo = localStorage.getItem('inv_logo');
+        if (savedLogo) {
+            logoBase64Data = savedLogo;
+            document.getElementById('uploadLabel').textContent = '✓ Logo Loaded';
+            const img = document.getElementById('logoPreview');
+            img.src = savedLogo;
+            img.style.display = 'block';
+        }
+        recalculate();
+    });
+
+    function handleLogoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        document.getElementById('uploadLabel').textContent = '✓ ' + file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            logoBase64Data = e.target.result;
+            localStorage.setItem('inv_logo', logoBase64Data);
+            const img = document.getElementById('logoPreview');
+            img.src = logoBase64Data;
+            img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function addRow(desc = '', qty = 1, price = 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td><input type="text" class="item-desc" value="' + desc + '" placeholder="Service or product description"></td>' +
+            '<td><input type="number" class="item-qty" value="' + qty + '" min="1" oninput="recalculate()"></td>' +
+            '<td><input type="number" class="item-price" value="' + price + '" min="0" step="0.01" oninput="recalculate()"></td>' +
+            '<td class="row-total" style="font-weight:600;">$0.00</td>' +
+            '<td><button type="button" class="btn btn-del" onclick="this.closest(\'tr\').remove(); recalculate();">X</button></td>';
+        document.getElementById('itemsBody').appendChild(tr);
+        recalculate();
+    }
+
+    function recalculate() {
+        const curr = document.getElementById('currency').value;
+        let subtotal = 0;
+        document.querySelectorAll('#itemsBody tr').forEach(tr => {
+            const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+            const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+            const total = qty * price;
+            subtotal += total;
+            tr.querySelector('.row-total').textContent = curr + total.toFixed(2);
+        });
+        const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+        const taxAmount = subtotal * (taxRate / 100);
+        const grandTotal = subtotal + taxAmount;
+
+        document.getElementById('subtotalDisplay').textContent = curr + subtotal.toFixed(2);
+        document.getElementById('taxDisplay').textContent = curr + taxAmount.toFixed(2);
+        document.getElementById('grandTotalDisplay').textContent = curr + grandTotal.toFixed(2);
+    }
+
+    async function downloadPdf() {
+        const items = [];
+        document.querySelectorAll('#itemsBody tr').forEach(tr => {
+            items.push({
+                description: tr.querySelector('.item-desc').value,
+                quantity: parseInt(tr.querySelector('.item-qty').value) || 1,
+                unitPrice: parseFloat(tr.querySelector('.item-price').value) || 0
+            });
+        });
+
+        const payload = {
+            documentType: document.getElementById('documentType').value,
+            documentNumber: document.getElementById('documentNumber').value,
+            issueDate: document.getElementById('issueDate').value,
+            dueDate: document.getElementById('dueDate').value,
+            currency: document.getElementById('currency').value,
+            accentColor: document.getElementById('accentColor').value,
+            logoBase64: logoBase64Data,
+            senderName: document.getElementById('senderName').value,
+            senderEmail: document.getElementById('senderEmail').value,
+            senderAddress: document.getElementById('senderAddress').value,
+            senderTaxId: document.getElementById('senderTaxId').value,
+            paymentDetails: document.getElementById('paymentDetails').value,
+            clientName: document.getElementById('clientName').value,
+            clientEmail: document.getElementById('clientEmail').value,
+            clientAddress: document.getElementById('clientAddress').value,
+            items: items,
+            taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
+            notes: document.getElementById('notes').value
+        };
+
+        const response = await fetch('/generate-pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = payload.documentType.toLowerCase() + '-' + (payload.documentNumber || '001') + '.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } else {
+            alert('Error generating PDF.');
+        }
+    }
+
+    addRow('Web Design & Development', 1, 500);
+</script>
+</body>
+</html>
